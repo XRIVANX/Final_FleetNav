@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>FleetNav</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">FleetNav</div>
+            <nav class="nav">
+                <button class="nav-btn active" id="dashboardBtn" type="button">Dashboard</button>
+                <button class="nav-btn" id="driversBtn" type="button">Drivers</button>
+                <button class="nav-btn" id="trucksBtn" type="button">Trucks</button>
+                <button class="nav-btn" id="deliveriesBtn" type="button">Deliveries</button>
+                <button class="nav-btn" id="history_reportsBtn" type="button">History Reports</button>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <header class="header">
+                <h1 id="mainTitle">DASH BOARD</h1>
+                <div class="user-info">
+                    <span id="userFirstName">Loading...</span>
+                    <span id="userLastName"></span>
+                    <a href="#" class="logout">Logout</a>
+                </div>
+            </header>
+
+            <!-- Main DASHBOARD -->
+            <section class="dashboard-area" id="dashboardSection">
+                <div class="dashboard-header"></div>
+
+                <div class="landscape-layout">
+                    <!-- Left Column - Active Deliveries -->
+                    <div class="deliveries-column">
+                        <div class="dashboard-card">
+                            <h2>Active Deliveries</h2>
+                            <div class="table-container">
+                                <table class="deliveries-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Driver</th>
+                                            <th>Truck</th>
+                                            <th>Product</th>
+                                            <th>Destination</th>
+                                            <th>Status</th>
+                                            <th>ETA</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Lisa brown</td>
+                                            <td>TRK-006</td>
+                                            <td>Gold</td>
+                                            <td>Antartica</td>
+                                            <td><span class="status-badge status-ON-delivered">DELIVERED</span></td>
+                                            <td>6:30 p.m.</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Chael Lusaya</td>
+                                            <td>TRK-005</td>
+                                            <td>Diamonds</td>
+                                            <td>Minecraft</td>
+                                            <td><span class="status-badge status-ON-on_delivery">ON DELIVERY</span></td>
+                                            <td>2:30 a.m.</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Mike Wilson</td>
+                                            <td>TRK-001</td>
+                                            <td>Groceries</td>
+                                            <td>Suburb Store</td>
+                                            <td><span class="status-badge status-ON-delivered">DELIVERED</span></td>
+                                            <td>1:30 p.m.</td>
+                                            <section class="dashboard-area hidden" id="trucksSection">
+                                                <div class="trucks-header">
+                                                    <h2>Trucks Management</h2>
+                                                    <button class="add-truck-btn" id="addTruckBtn">+ Add Truck</button>
+                                                </div>
+
+                                                <div class="trucks-grid" id="trucksGrid">
+                                                    <!-- Truck Card 1 -->
+                                                    <div class="truck-card">
+                                                        <div class="truck-header">
+                                                            <div class="truck-profile">
+                                                                <div class="truck-picture">
+                                                                    <img src="Opti.webp" alt="Freightliner">
+                                                                </div>
+                                                                <div class="truck-info-main">
+                                                                    <h3>Freightliner Cascadia</h3>
+                                                                    <span class="truck-id">TRK-008</span>
+                                                                    <span
+                                                                        class="truck-status status-available">Available</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="truck-details">
+                                                            <div class="truck-specs">
+                                                                <div class="spec-item">
+                                                                    <strong>Fuel Capacity:</strong> 300 L
+                                                                </div>
+                                                                <div class="spec-item">
+                                                                    <strong>Fuel Consumption:</strong> 25 L/100Km
+                                                                </div>
+                                                                <div class="spec-item">
+                                                                    <strong>Payload Capacity:</strong> 50,000 lb
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="truck-actions">
+                                                            <button class="edit-btn">Edit</button>
+                                                            <button class="delete-btn">Delete</button>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Truck Card 2 -->
+                                                    <div class="truck-card">
+                                                        <div class="truck-header">
+                                                            <div class="truck-profile">
+                                                                <div class="truck-picture">
+                                                                    <img src="Bumble.webp" alt="Volvo">
+                                                                </div>
+                                                                <div class="truck-info-main">
+                                                                    <h3>Volvo VNL 860</h3>
+                                                                    <span class="truck-id">TRK-002</span>
+                                                                    <span
+                                                                        class="truck-status status-maintenance">Maintenance</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="truck-details">
+                                                            <div class="truck-specs">
+                                                                <div class="spec-item">
+                                                                    <strong>Fuel Capacity:</strong> 280 L
+                                                                </div>
+                                                                <div class="spec-item">
+                                                                    <strong>Fuel Consumption:</strong> 23 L/100Km
+                                                                </div>
+                                                                <div class="spec-item">
+                                                                    <strong>Payload Capacity:</strong> 48,000 lb
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="truck-actions">
+                                                            <button class="edit-btn">Edit</button>
+                                                            <button class="delete-btn">Delete</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </section>
+
+                                            <!-- Deliveries Section -->
+                                            <section class="dashboard-area hidden" id="deliveriesSection">
+                                                <div class="deliveries-header">
+                                                    <h2>Delivery Management</h2>
+                                                </div>
+
+                                                <!-- Delivery Statistics -->
+                                                <div class="delivery-stats-grid">
+                                                    <div class="stat-card">
+                                                        <div class="stat-content">
+                                                            <h3>Total Deliveries</h3>
+                                                            <div class="stat-number">12</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="stat-card">
+                                                        <div class="stat-content">
+                                                            <h3>On Delivery</h3>
+                                                            <div class="stat-number">4</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="stat-card">
+                                                        <div class="stat-content">
+                                                            <h3>Delivered Today</h3>
+                                                            <div class="stat-number">8</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="stat-card">
+                                                        <div class="stat-content">
+                                                            <h3>Pending</h3>
+                                                            <div class="stat-number">0</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Deliveries Table Container -->
+                                                <div class="deliveries-table-container">
+                                                    <div class="table-header">
+                                                        <h3>Active Deliveries</h3>
+                                                        <button class="add-delivery-btn" id="addDeliveryBtn">+ Add
+                                                            Deliveries</button>
+                                                    </div>
+                                                    <table class="deliveries-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Driver</th>
+                                                                <th>Truck</th>
+                                                                <th>Product</th>
+                                                                <th>Destination</th>
+                                                                <th>Status</th>
+                                                                <th>ETA</th>
+                                                                <th>Actions</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </section>
+
+                                            <!-- History Reports Section -->
+                                            <section class="dashboard-area hidden" id="history_reportsSection">
+                                                <div class="history-header">
+                                                    <h2>History Reports</h2>
+                                                    <button class="download-excel-btn" id="downloadExcelBtn">
+                                                        📥 Download as Excel
+                                                    </button>
+                                                </div>
+
+                                                <div class="history-table-container">
+                                                    <table class="history-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>DRIVER</th>
+                                                                <th>TRUCK</th>
+                                                                <th>PRODUCT</th>
+                                                                <th>DESTINATION</th>
+                                                                <th>DELIVERY DATE</th>
+                                                                <th>STATUS</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td>Mike Wilson</td>
+                                                                <td>TRK-001</td>
+                                                                <td>Groceries</td>
+                                                                <td>Suburb Store</td>
+                                                                <td>4/28/25</td>
+                                                                <td><span class="status-delivered">DELIVERED</span></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Ungoy Nabako</td>
+                                                                <td>TRK-001</td>
+                                                                <td>Dinosaurs</td>
+                                                                <td>Suburb Store</td>
+                                                                <td>5/18/25</td>
+                                                                <td><span class="status-delivered">DELIVERED</span></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Lisa Brown</td>
+                                                                <td>TRK-006</td>
+                                                                <td>Gold</td>
+                                                                <td>Antartica</td>
+                                                                <td>4/15/25</td>
+                                                                <td><span class="status-delivered">DELIVERED</span></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Chael Lusaya</td>
+                                                                <td>TRK-005</td>
+                                                                <td>Diamonds</td>
+                                                                <td>Minecraft</td>
+                                                                <td>4/20/25</td>
+                                                                <td><span class="status-delivered">DELIVERED</span></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>John Loyd</td>
+                                                                <td>TRK-002</td>
+                                                                <td>Electronics</td>
+                                                                <td>City Mall</td>
+                                                                <td>4/22/25</td>
+                                                                <td><span class="status-delivered">DELIVERED</span></td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                <!-- History Statistics -->
+                                                <div class="history-stats-grid">
+                                                    <div class="stat-card">
+                                                        <div class="stat-content">
+                                                            <h3>Total Deliveries</h3>
+                                                            <div class="stat-number">156</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="stat-card">
+                                                        <div class="stat-content">
+                                                            <h3>This Month</h3>
+                                                            <div class="stat-number">24</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="stat-card">
+                                                        <div class="stat-content">
+                                                            <h3>This Day</h3>
+                                                            <div class="stat-number">5</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="stat-card">
+                                                        <div class="stat-content">
+                                                            <h3>Success Rate</h3>
+                                                            <div class="stat-number">98%</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </section>
+
+        </main>
+    </div>
+    <!-- Add Delivery Modal -->
+    <div class="modal hidden" id="addDeliveryModal">
+        <div class="modal-content"> <span class="close-btn">&times;</span>
+            <h2>Add New Delivery</h2>
+
+            <form id="addDeliveryForm">
+                <div class="form-group">
+                    <label for="driverSelect">Driver</label>
+                    <select id="driverSelect" name="driver" required>
+                        <option value="" disabled selected>-- Select a Driver --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="truckSelect">Truck</label>
+                    <select id="truckSelect" name="truck" required>
+                        <option value="" disabled selected>-- Select a Truck --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="productDetails">Product / Delivery Details</label>
+                    <textarea id="productDetails" name="product" placeholder="Enter product details" required
+                        rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="destination">Destination</label>
+                    <input type="text" id="destination" name="destination" placeholder="Enter destination" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryStatus">Status</label>
+                    <select id="deliveryStatus" name="status" required>
+                        <option value="">Select Status</option>
+                        <option value="on-delivery">ON DELIVERY</option>
+                        <option value="delivered">DELIVERED</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryETA">ETA (Estimated Time Arrival)</label>
+                    <input type="text" id="deliveryETA" name="eta" placeholder="e.g., 6:30 p.m." required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" id="cancelDeliveryBtn">Cancel</button>
+                    <button type="submit" class="save-btn">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Add Truck Modal -->
+    <div class="modal hidden" id="addTruckModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Truck</h3>
+                <button class="close-btn" id="closeTruckModalBtn">&times;</button>
+            </div>
+            <form id="addTruckForm">
+                <div class="form-group">
+                    <label for="truckPicture">Truck Picture</label>
+                    <div class="picture-upload-container">
+                        <div class="truck-picture-preview" id="truckPicturePreview">
+                            <div class="placeholder-truck-picture">
+                                <span>No Image</span>
+                            </div>
+                        </div>
+                        <div class="upload-controls">
+                            <input type="file" id="truckPictureInput" name="truckPicture" accept="image/*"
+                                class="file-input">
+                            <button type="button" class="upload-btn" id="uploadTruckBtn">Choose Image</button>
+                            <span class="file-name" id="truckFileName">No file chosen</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="truckBrand">Brand</label>
+                        <input type="text" id="truckBrand" name="brand" placeholder="Enter brand" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="truckModel">Model</label>
+                        <input type="text" id="truckModel" name="model" placeholder="Enter model" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="truckId">Truck ID</label>
+                        <input type="text" id="truckId" name="truckId" placeholder="e.g., TRK-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="truckStatus">Status</label>
+                        <select id="truckStatus" name="status" required>
+                            <option value="">Select Status</option>
+                            <option value="available">Available</option>
+                            <option value="on-operation">On Operation</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fuelCapacity">Fuel Capacity (L)</label>
+                        <input type="number" id="fuelCapacity" name="fuelCapacity" placeholder="Enter fuel capacity"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fuelConsumption">Fuel Consumption (ml/meters)</label>
+                        <input type="number" id="fuelConsumption" name="fuelConsumption"
+                            placeholder="Enter fuel consumption" step="0.1" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="payloadCapacity">Payload Capacity (kg)</label>
+                    <input type="number" id="payloadCapacity" name="payloadCapacity"
+                        placeholder="Enter payload capacity" required>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" id="cancelTruckBtn">Cancel</button>
+                    <button type="submit" class="save-btn" id="truckSubmitBtn">Save Truck</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Add Driver Modal -->
+    <div class="modal hidden" id="addDriverModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Driver</h3>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="addDriverForm">
+
+                <div class="form-group">
+                    <label for="profilePicture">Profile Picture</label>
+                    <div class="picture-upload-container">
+                        <div class="profile-picture-preview" id="picturePreview">
+                            <div class="placeholder-profile-picture">
+                                <img src="profile-placeholder.png" alt="placeholder">
+                                <span>No Image</span>
+                            </div>
+                        </div>
+                        <div class="upload-controls">
+                            <input type="file" id="profilePicture" name="profilePicture" accept="image/*"
+                                class="file-input">
+                            <button type="button" class="upload-btn" id="uploadBtn">Choose Image</button>
+                            <span class="file-name" id="fileName">No file chosen</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="firstName" placeholder="Enter first name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" placeholder="Enter last name" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Enter email" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contact">Contact No.</label>
+                        <input type="tel" id="contact" name="contact" placeholder="Enter contact no." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select id="status" name="status" required>
+                            <option value="on-duty">On Duty</option>
+                            <option value="off-duty">Off Duty</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="license">License No.</label>
+                        <input type="text" id="license" name="license" placeholder="Enter license no." required>
+                    </div>
+                    <div class="form-group">
+                        <label for="licenseExpires">License Expiration</label>
+                        <input type="date" id="licenseExpires" name="licenseExpires" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="save-btn" id="driverSubmitBtn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+    <script src="Admin.js?v=1.0"></script>
+
+</body>
+
+</html>

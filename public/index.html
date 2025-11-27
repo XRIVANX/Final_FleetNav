@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetNav | Authentication</title>
+    <link rel="stylesheet" href="loginstyle.css"> 
+</head>
+<body>
+
+    <h1 class="site-logo">FleetNav</h1>
+
+    <div class="main-content">
+
+        <div class="container page active" id="login-select-page">
+            <h2>LOGIN AS</h2>
+            <div class="auth-form">
+                <button class="choice-btn" id="go-to-driver-login">Driver</button>
+                <p class="or-text">or</p>
+                <button class="choice-btn" id="go-to-admin-login">Admin</button>
+                
+                <div class="switch-link">
+                    Don't have an account? <a href="#" id="go-to-register-select">Register</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container page" id="admin-login-page">
+            <h2>LOGIN AS ADMIN</h2>
+            <div class="auth-form">
+                <div class="form-group">
+                    <label for="admin-email">Email</label>
+                    <input type="email" id="admin-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" placeholder="Enter your password">
+                </div>
+                
+                <div class="form-link">
+                    <a href="#" id="go-to-forgot-password-admin">Forgot Password?</a>
+                </div>
+                
+                <button class="auth-btn" id="admin-login-btn">LOGIN</button>
+                
+                <div class="switch-link">
+                    Don't have an account? <a href="#" id="go-to-register-from-admin-login">Register</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container page" id="driver-login-page">
+            <h2>LOGIN AS DRIVER</h2>
+            <div class="auth-form">
+                <div class="form-group">
+                    <label for="driver-email">Email</label>
+                    <input type="email" id="driver-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="driver-password">Password</label>
+                    <input type="password" id="driver-password" placeholder="Enter your password">
+                </div>
+                
+                <div class="form-link">
+                    <a href="#" id="go-to-forgot-password-driver">Forgot Password?</a>
+                </div>
+                
+                <button class="auth-btn" id="driver-login-btn">LOGIN</button>
+                
+                <div class="switch-link">
+                    Don't have an account? <a href="#" id="go-to-register-from-driver-login">Register</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container page" id="register-select-page">
+            <h2>REGISTER AS</h2>
+            <div class="auth-form">
+                <button class="choice-btn" id="go-to-driver-register">Driver</button>
+                <p class="or-text">or</p>
+                <button class="choice-btn" id="go-to-admin-register">Admin</button>
+                
+                <div class="switch-link">
+                    Already have an account? <a href="#" id="go-to-login-from-register-select">Login</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container page" id="driver-register-page">
+            <h2>DRIVER REGISTRATION</h2>
+            <div class="auth-form">
+                <div class="form-group">
+                    <label for="driver-register-email">Email</label>
+                    <input type="email" id="driver-register-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="driver-register-firstname">First Name</label>
+                    <input type="text" id="driver-register-firstname" placeholder="Enter your first name">
+                </div>
+                <div class="form-group">
+                    <label for="driver-register-lastname">Last Name</label>
+                    <input type="text" id="driver-register-lastname" placeholder="Enter your last name">
+                </div>
+                <div class="form-group">
+                    <label for="driver-register-password">Password</label>
+                    <input type="password" id="driver-register-password" placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label for="driver-register-confirm">Confirm Password</label>
+                    <input type="password" id="driver-register-confirm" placeholder="Confirm your password">
+                </div>
+                
+                <button class="auth-btn" id="driver-register-btn">REGISTER</button>
+                
+                <div class="switch-link">
+                    Already have an account? <a href="#" id="go-to-login-from-driver-register">Login</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="container page" id="admin-register-page">
+            <h2>ADMIN REGISTRATION</h2>
+            <div class="auth-form">
+                <div class="form-group">
+                    <label for="admin-register-email">Email</label>
+                    <input type="email" id="admin-register-email" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label for="admin-register-firstname">First Name</label>
+                    <input type="text" id="admin-register-firstname" placeholder="Enter your first name">
+                </div>
+                <div class="form-group">
+                    <label for="admin-register-lastname">Last Name</label>
+                    <input type="text" id="admin-register-lastname" placeholder="Enter your last name">
+                </div>
+                <div class="form-group">
+                    <label for="admin-register-password">Password</label>
+                    <input type="password" id="admin-register-password" placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label for="admin-register-confirm">Confirm Password</label>
+                    <input type="password" id="admin-register-confirm" placeholder="Confirm your password">
+                </div>
+                
+                <button class="auth-btn" id="admin-register-btn">REGISTER</button>
+                
+                <div class="switch-link">
+                    Already have an account? <a href="#" id="go-to-login-from-admin-register">Login</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="container page" id="forgot-password-page">
+            <h2>RESET PASSWORD</h2>
+            <div class="auth-form">
+                <p class="form-info-text">
+                    Enter the email address associated with your account, and we'll send you a link to reset your password.
+                </p>
+                <div class="form-group">
+                    <label for="forgot-email">Email</label>
+                    <input type="email" id="forgot-email" placeholder="Enter your email">
+                </div>
+                
+                <button class="auth-btn" id="reset-password-btn">SEND RESET EMAIL</button>
+                
+                <div class="switch-link">
+                    Remembered your password? <a href="#" id="go-to-login-from-forgot">Go back to Login</a>
+                </div>
+            </div>
+        </div>
+
+    </div> 
+    
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    
+    <script src="login.js"></script>
+</body>
+</html>

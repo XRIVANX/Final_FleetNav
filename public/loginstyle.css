@@ -1,0 +1,204 @@
+/* --- Global Reset & Background --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    /* This uses the 'background.jpg' file */
+    background-image: url('background.jpg'); 
+    background-size: cover;
+    background-position: center center;
+    height: 100vh;
+    color: #333;
+}
+
+/* --- Logo (Top Left) --- */
+.site-logo {
+    position: absolute;
+    top: 30px;
+    left: 40px;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); /* Makes it readable */
+}
+
+/* --- Main Content Wrapper (Centers the forms) --- */
+.main-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100vh;
+}
+
+/* --- Form Container (The semi-transparent white box) --- */
+.container {
+    background-color: rgba(255, 255, 255, 0.7); /* 70% opacity white */
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    max-width: 420px;
+    padding: 30px 40px;
+    overflow: hidden;
+}
+
+/* --- Page Title (e.g., "LOGIN AS") --- */
+.container h2 {
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+}
+
+.auth-form {
+    width: 100%;
+}
+
+/* --- Form Inputs (Email, Password, etc.) --- */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 16px;
+    background: #fff;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+    outline: none;
+}
+
+/* --- Main Buttons (LOGIN, REGISTER) --- */
+.auth-btn {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 14px;
+    width: 100%;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+    text-transform: uppercase;
+}
+
+.auth-btn:hover {
+    background: #555;
+}
+
+/* --- Choice Buttons (Driver, Admin) --- */
+.choice-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background-color: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.choice-btn:hover {
+    background-color: #f8f8f8;
+    border-color: #aaa;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* --- "or" text separator --- */
+.or-text {
+    text-align: center;
+    color: #777;
+    margin: 15px 0;
+    font-weight: 600;
+}
+
+/* --- Bottom Link ("Don't have an account?") --- */
+.switch-link {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.switch-link a {
+    color: #007bff; /* Standard blue link color */
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.switch-link a:hover {
+    text-decoration: underline;
+}
+
+/* --- Page Switching Logic --- */
+.page {
+    display: none; /* Hide all pages by default */
+}
+
+.page.active {
+    display: block; /* Show only the active page */
+}
+
+/* --- Mobile Responsive --- */
+@media (max-width: 480px) {
+    .site-logo {
+        font-size: 2rem;
+        top: 20px;
+        left: 20px;
+    }
+    
+    .container {
+        max-width: 90%;
+        padding: 25px 20px;
+    }
+}
+
+/* --- "Forgot Password?" Link --- */
+.form-link {
+    text-align: right;
+    margin-bottom: 20px;
+    margin-top: -10px; /* Pulls it closer to the password field */
+}
+
+.form-link a {
+    color: #007bff;
+    font-size: 14px;
+    text-decoration: none;
+}
+.form-link a:hover {
+    text-decoration: underline;
+}
+
+/* --- Info text on reset page --- */
+.form-info-text {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}

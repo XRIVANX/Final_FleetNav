@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleetNav - Driver Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .hidden {
+            display: none;
+        }
+
+        /* Add specific styles for the profile section if needed, 
+           though style.css likely handles .driver-card */
+        #profileSection {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">FleetNav</div>
+            <nav class="nav">
+                <button class="nav-btn active" id="deliveriesBtn" type="button">My Deliveries</button>
+                <button class="nav-btn" id="profileBtn" type="button">My Profile</button>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <h1 id="mainTitle">My Deliveries</h1>
+                <div class="user-info">
+                    <span id="driverNameDisplay">Loading...</span>
+                    <a href="#" class="logout">Logout</a>
+                </div>
+            </header>
+
+            <!-- Deliveries Section -->
+            <section class="dashboard-area" id="deliveriesSection">
+                <div class="deliveries-header">
+                    <h2>Assigned Deliveries</h2>
+                </div>
+
+                <div class="deliveries-table-container">
+                    <table class="deliveries-table">
+                        <thead>
+                            <tr>
+                                <th>Truck</th>
+                                <th>Product</th>
+                                <th>Destination</th>
+                                <th>Status</th>
+                                <th>ETA</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deliveriesTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                    <div id="noDeliveriesMsg" class="hidden">No active deliveries.</div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section class="dashboard-area hidden" id="profileSection">
+                <!-- Profile Card will be injected here by JavaScript -->
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal hidden" id="editProfileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <span class="close-btn" id="closeProfileModalBtn">&times;</span>
+            </div>
+            <form id="editProfileForm">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="profileFirstname" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="profileLastname" required>
+                </div>
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="tel" id="profileContact" required>
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="profileGender">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>License Number</label>
+                    <input type="text" id="profileLicense" required>
+                </div>
+                <div class="form-group">
+                    <label>License Expiration</label>
+                    <input type="date" id="profileExpiration" required>
+                </div>
+                <div class="form-group">
+                    <label>Biography</label>
+                    <textarea id="profileBio" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Profile Picture</label>
+                    <input type="file" id="profilePictureInput" accept="image/*" style="display: none;">
+                    <button type="button" id="uploadBtn" class="upload-btn">Choose File</button>
+                    <span id="fileName">No file chosen</span>
+                    <div id="picturePreview" class="picture-preview"></div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" id="cancelProfileBtn">Cancel</button>
+                    <button type="submit" class="save-btn">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+    <!-- Correct Script Reference -->
+    <script src="Driver.js"></script>
+</body>
+
+</html>
