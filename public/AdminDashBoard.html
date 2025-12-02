@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetNav - Admin Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="Admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         .hidden {
@@ -23,7 +24,7 @@
                 <button class="nav-btn" id="driversBtn" type="button">Drivers</button>
                 <button class="nav-btn" id="trucksBtn" type="button">Trucks</button>
                 <button class="nav-btn" id="deliveriesBtn" type="button">Deliveries</button>
-                <button class="nav-btn" id="history_reportsBtn" type="button">History Reports</button>
+                <button class="nav-btn" id="historyReportsBtn" type="button">History Reports</button>
             </nav>
         </aside>
 
@@ -52,6 +53,8 @@
                                             <th>Destination</th>
                                             <th>Status</th>
                                             <th>ETA</th>
+                                            <th>Actions</th>
+                                          
                                         </tr>
                                     </thead>
                                     <tbody id="activeDeliveriesList">
@@ -67,6 +70,10 @@
                                 <div class="status-group">
                                     <h3>Available <span class="status-count" id="driverAvailableCount">0</span></h3>
                                     <div class="status-list" id="driverAvailableList"></div>
+                                </div>
+                                <div class="status-group">
+                                    <h3>Pending <span class="status-count" id="driverPendingCount">0</span></h3>
+                                    <div class="status-list" id="driverPendingList"></div>
                                 </div>
                                 <div class="status-group">
                                     <h3>On Delivery <span class="status-count" id="driverOnDeliveryCount">0</span></h3>
@@ -118,7 +125,7 @@
             <section class="section hidden" id="deliveriesSection">
                 <div class="header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h2>Delivery Management</h2>
-                    <button class="add-btn" id="addDeliveryBtn">+ Create Delivery</button>
+                    <button class="add-btn" id="addDeliveryBtn">+ Add Delivery</button>
                 </div>
                 <div class="deliveries-table-container">
                     <table class="deliveries-table">
@@ -139,7 +146,7 @@
                 </div>
             </section>
 
-            <section class="section hidden" id="history_reportsSection">
+            <section class="section hidden" id="historyReportsSection">
                 <div class="header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                     <h2>Delivery History Reports</h2>
                     <button class="download-excel-btn" id="downloadExcelBtn">Download Excel</button>
@@ -163,6 +170,24 @@
             </section>
 
         </main>
+    </div>
+
+    <div id="driverRequestsModal" class="modal hidden">
+        <div class="modal-content" style="max-width: 800px; width: 90%;">
+            <div class="modal-header">
+                <h2>Account Driver Requests</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="requests-list" id="driverRequestsList" style="display: grid; gap: 15px;">
+                    <!-- Requests will be populated here -->
+                </div>
+                <div class="modal-actions" style="margin-top: 20px; justify-content: flex-end;">
+                    <button type="button" class="add-btn" id="manualAddDriverBtn" style="background: #4a90e2;">+ Add Manually</button>
+                    <button type="button" class="cancel-btn">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div id="addDriverModal" class="modal hidden">
@@ -190,6 +215,16 @@
                         <option value="on-delivery">On Delivery</option>
                         <option value="off-duty">Off Duty</option>
                     </select>
+                    
+                    <div class="form-group password-container">
+                        <input type="password" name="password" placeholder="Password" required>
+                        <span class="toggle-password" onclick="togglePasswordVisibility(this)">🙈</span>
+                    </div>
+                    <div class="form-group password-container">
+                        <input type="password" name="confirmPassword" placeholder="Confirm Password" required>
+                        <span class="toggle-password" onclick="togglePasswordVisibility(this)">🙈</span>
+                    </div>
+
                     <div class="modal-actions">
                         <button type="button" class="cancel-btn">Cancel</button>
                         <button type="submit" class="save-btn">Save Driver</button>
@@ -243,10 +278,10 @@
             <form id="addDeliveryForm">
                 <div class="modal-body">
                     <label>Select Driver</label>
-                    <select id="driverSelect" required></select>
+                    <select id="driverSelect" name="driver" required></select>
                     
                     <label>Select Truck</label>
-                    <select id="truckSelect" required></select>
+                    <select id="truckSelect" name="truck" required></select>
 
                     <input type="text" name="product" placeholder="Product Name" required>
                     <input type="text" name="destination" placeholder="Destination" required>

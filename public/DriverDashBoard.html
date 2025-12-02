@@ -5,7 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetNav - Driver Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="Driver.css">
+    <link rel="stylesheet" href="Admin.css">
+    
+    
     <style>
         .hidden {
             display: none;
@@ -128,6 +131,21 @@
                     <button type="submit" class="save-btn">Save Changes</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Status Modal -->
+    <div class="modal hidden" id="statusModal" style="z-index: 2000;">
+        <div class="modal-content" style="text-align: center;">
+            <div class="modal-header" style="justify-content: center;">
+                <h2 id="statusModalTitle">Account Status</h2>
+            </div>
+            <div class="modal-body">
+                <p id="statusModalMessage" style="font-size: 1.1rem; margin: 20px 0; color: #fff;"></p>
+                <div class="modal-actions" style="justify-content: center;">
+                    <button type="button" class="save-btn" id="statusModalBtn">OK</button>
+                </div>
+            </div>
         </div>
     </div>
 

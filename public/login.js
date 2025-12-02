@@ -59,6 +59,21 @@ async function checkRoleAndRedirect(user, silent = false) {
                 if (!silent) alert("Admin login successful. Redirecting...");
                 window.location.href = "AdminDashBoard.html";
             } else if (userData.role === 'driver') {
+                // Check driver status in 'drivers' collection
+                const driverDoc = await db.collection("drivers").doc(user.uid).get();
+                if (driverDoc.exists) {
+                    const driverData = driverDoc.data();
+                    if (driverData.status === 'waiting_approval') {
+                        alert("Your account is waiting for admin approval. Please try again later.");
+                        auth.signOut();
+                        return;
+                    } else if (driverData.status === 'declined') {
+                        alert("Your account request has been declined by an admin.");
+                        auth.signOut();
+                        return;
+                    }
+                }
+                
                 if (!silent) alert("Driver login successful. Redirecting...");
                 window.location.href = "DriverDashBoard.html";
             } else {
@@ -107,8 +122,8 @@ document.getElementById('driver-register-btn').addEventListener('click', async (
             role: "driver" // Set role to 'driver'
         });
 
-        // 3. Create profile document in 'drivers' collection
-        await db.collection("drivers").add({
+        // 3. Create profile document in 'drivers' collection using UID
+        await db.collection("drivers").doc(user.uid).set({
             email: user.email,
             firstName: firstName,
             lastName: lastName,
@@ -117,11 +132,12 @@ document.getElementById('driver-register-btn').addEventListener('click', async (
             license: "",
             licenseExpires: "",
             gender: "male",
-            status: "off-duty"
+            status: "waiting_approval",
+            profilePicture: ""
         });
 
-        alert("Driver registration successful!");
-        await checkRoleAndRedirect(user); // Login and redirect
+        alert("Driver registration successful! Please wait for admin approval.");
+        await checkRoleAndRedirect(user, true); 
 
     } catch (error) {
         alert(`Error: ${error.message}`);
@@ -236,3 +252,15 @@ auth.onAuthStateChanged((user) => {
         checkRoleAndRedirect(user, true); // true for silent mode
     }
 });
+
+// Global Password Toggle
+window.togglePasswordVisibility = function(icon) {
+    const input = icon.previousElementSibling;
+    if (input && input.type === "password") {
+        input.type = "text";
+        icon.textContent = "👁️"; 
+    } else if (input) {
+        input.type = "password";
+        icon.textContent = "🙈";
+    }
+};

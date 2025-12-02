@@ -17,97 +17,109 @@ const db = firebase.firestore();
 const auth = firebase.auth();
 const storage = firebase.storage();
 
-// -----------------------------------------------------------------
-// 2. ELEMENT & STATE MANAGEMENT
-// -----------------------------------------------------------------
+// Initialize Secondary App for User Creation (to avoid logging out admin)
+let secondaryApp;
+let secondaryAuth;
+try {
+    secondaryApp = firebase.initializeApp(firebaseConfig, "Secondary");
+    secondaryAuth = secondaryApp.auth();
+} catch (e) {
+    secondaryApp = firebase.app("Secondary");
+    secondaryAuth = secondaryApp.auth();
+}
 
-// DOM Elements
+// --- AUTH GUARD ---
+auth.onAuthStateChanged((user) => {
+    if (!user) {
+        console.log("No user signed in. Redirecting to login.");
+        window.location.href = "index.html";
+    } else {
+        console.log("Admin signed in:", user.email);
+        verifyUserRole(user);
+    }
+});
+
+async function verifyUserRole(user) {
+    try {
+        const doc = await db.collection("users").doc(user.uid).get();
+        if (doc.exists) {
+            const userData = doc.data();
+            if (userData.role !== 'admin') {
+                console.log("User is not admin. Redirecting...");
+                window.location.href = "DriverDashBoard.html";
+            } else {
+                // Populate Name
+                const firstNameEl = document.getElementById('userFirstName');
+                const lastNameEl = document.getElementById('userLastName');
+                if (firstNameEl) firstNameEl.textContent = userData.firstName || userData.firstname || 'Admin';
+                if (lastNameEl) lastNameEl.textContent = userData.lastName || userData.lastname || '';
+            }
+        } else {
+            console.log("User document not found.");
+            auth.signOut();
+        }
+    } catch (error) {
+        console.error("Error verifying role:", error);
+    }
+}
+
+// -----------------------------------------------------------------
+// 2. DOM ELEMENTS
+// -----------------------------------------------------------------
 const elements = {
-    // Navigation
+    // Navigation Buttons
     dashboardBtn: document.getElementById('dashboardBtn'),
     driversBtn: document.getElementById('driversBtn'),
     trucksBtn: document.getElementById('trucksBtn'),
     deliveriesBtn: document.getElementById('deliveriesBtn'),
-    historyReportsBtn: document.getElementById('history_reportsBtn'),
+    historyReportsBtn: document.getElementById('historyReportsBtn'),
 
     // Sections
     dashboardSection: document.getElementById('dashboardSection'),
     driversSection: document.getElementById('driversSection'),
     trucksSection: document.getElementById('trucksSection'),
     deliveriesSection: document.getElementById('deliveriesSection'),
-    historyReportsSection: document.getElementById('history_reportsSection'),
+    historyReportsSection: document.getElementById('historyReportsSection'),
 
-    // Header
+    // Titles
     mainTitle: document.getElementById('mainTitle'),
-    userFirstName: document.getElementById('userFirstName'),
-    userLastName: document.getElementById('userLastName'),
 
-    // Drivers
-    driversGrid: document.getElementById('driversGrid'),
+    // Modals
     addDriverModal: document.getElementById('addDriverModal'),
-    addDriverForm: document.getElementById('addDriverForm'),
-
-    // Trucks
-    trucksGrid: document.getElementById('trucksGrid'),
-    addTruckBtn: document.getElementById('addTruckBtn'),
     addTruckModal: document.getElementById('addTruckModal'),
-    addTruckForm: document.getElementById('addTruckForm'),
-
-    // Deliveries
-    deliveryTables: document.querySelectorAll('.deliveries-table tbody'),
-    addDeliveryBtn: document.getElementById('addDeliveryBtn'),
     addDeliveryModal: document.getElementById('addDeliveryModal'),
-    addDeliveryForm: document.getElementById('addDeliveryForm'),
-    driverSelect: document.getElementById('driverSelect'),
-    truckSelect: document.getElementById('truckSelect'),
 
-    // History Reports
+    // Forms
+    addDriverForm: document.getElementById('addDriverForm'),
+    addTruckForm: document.getElementById('addTruckForm'),
+    addDeliveryForm: document.getElementById('addDeliveryForm'),
+
+    // Buttons
+    addDriverBtn: document.getElementById('addDriverBtn'),
+    addTruckBtn: document.getElementById('addTruckBtn'),
+    addDeliveryBtn: document.getElementById('addDeliveryBtn'),
     downloadExcelBtn: document.getElementById('downloadExcelBtn'),
 
-    // File uploads
-    profilePictureInput: document.getElementById('profilePicture'),
-    picturePreview: document.getElementById('picturePreview'),
-    fileName: document.getElementById('fileName'),
+    // Grids & Tables
+    driversGrid: document.getElementById('driversGrid'),
+    trucksGrid: document.getElementById('trucksGrid'),
+    deliveryTables: document.querySelectorAll('.deliveries-table tbody'),
 
+    // Inputs
+    profilePictureInput: document.getElementById('profilePicture'),
     truckPictureInput: document.getElementById('truckPicture'),
+    picturePreview: document.getElementById('picturePreview'),
     truckPicturePreview: document.getElementById('truckPicturePreview'),
+    fileName: document.getElementById('fileName'),
     truckFileName: document.getElementById('truckFileName'),
+
+    // Selects
+    driverSelect: document.getElementById('driverSelect'),
+    truckSelect: document.getElementById('truckSelect'),
 };
 
 // -----------------------------------------------------------------
-// 3. AUTH & HELPERS
-// -----------------------------------------------------------------
-
-// AUTH GUARD
-auth.onAuthStateChanged((user) => {
-    if (!user) {
-        window.location.replace("index.html");
-    } else {
-        db.collection("users").doc(user.uid).get()
-            .then((doc) => {
-                if (doc.exists && doc.data().role === "admin") {
-                    if (elements.userFirstName) elements.userFirstName.textContent = doc.data().firstName;
-                    if (elements.userLastName) elements.userLastName.textContent = doc.data().lastName;
-                } else {
-                    window.location.replace("index.html");
-                }
-            })
-            .catch(() => {
-                window.location.replace("index.html");
-            });
-    }
-});
-
-// Logout
-document.querySelector('.logout')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    auth.signOut().then(() => {
-        window.location.replace("index.html");
-    });
-});
-
-// -----------------------------------------------------------------
-// 4. HELPER CLASSES
+// 3. UTILITY CLASSES
 // -----------------------------------------------------------------
 
 // Modal Manager
@@ -116,11 +128,11 @@ class ModalManager {
         this.modal = modalElement;
         this.form = formElement;
         this.closeBtn = this.modal?.querySelector('.close-btn');
-        this.cancelBtn = this.modal?.querySelector('.cancel-btn, #cancelBtn');
-        this.setupListeners();
+        this.cancelBtn = this.modal?.querySelector('.cancel-btn');
+        this.setup();
     }
 
-    setupListeners() {
+    setup() {
         this.closeBtn?.addEventListener('click', () => this.close());
         this.cancelBtn?.addEventListener('click', () => this.close());
         window.addEventListener('click', (e) => {
@@ -128,10 +140,10 @@ class ModalManager {
         });
     }
 
-    open(title = '') {
+    open(title) {
         if (!this.modal) return;
         if (title) {
-            const titleEl = this.modal.querySelector('h2, h3');
+            const titleEl = this.modal.querySelector('h2');
             if (titleEl) titleEl.textContent = title;
         }
         this.modal.classList.remove('hidden');
@@ -185,16 +197,9 @@ class FileUpload {
     }
 
     setPreview(src) {
-        if (!this.preview) return;
-        let img = this.preview.querySelector('img');
-        if (!img) {
-            img = document.createElement('img');
-            img.style.width = '100%';
-            img.style.height = '100%';
-            img.style.objectFit = 'cover';
-            this.preview.appendChild(img);
+        if (this.preview) {
+            this.preview.innerHTML = `<img src="${src}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
         }
-        img.src = src;
     }
 
     reset() {
@@ -215,11 +220,8 @@ class FileUpload {
         return await snapshot.ref.getDownloadURL();
     }
 }
-// -----------------------------------------------------------------
-// 5. MAIN APPLICATION CLASSES
-// -----------------------------------------------------------------
 
-// Navigation
+// Navigation Manager
 class Navigation {
     constructor() {
         this.navButtons = {
@@ -262,6 +264,10 @@ class Navigation {
     }
 }
 
+// -----------------------------------------------------------------
+// 4. FEATURE MANAGERS
+// -----------------------------------------------------------------
+
 // Dashboard Status Manager
 class DashboardStatusManager {
     constructor() {
@@ -271,12 +277,62 @@ class DashboardStatusManager {
     init() {
         this.listenForDriverStatus();
         this.listenForVehicleStatus();
+        this.listenForActiveDeliveries();
+    }
+
+    listenForActiveDeliveries() {
+        db.collection("deliveries")
+            .where("status", "in", ["pending", "on-delivery"])
+            .onSnapshot(
+                (snapshot) => {
+                    const tbody = document.getElementById('activeDeliveriesList');
+                    if (!tbody) return;
+
+                    tbody.innerHTML = '';
+
+                    if (snapshot.empty) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #999;">No active deliveries</td></tr>';
+                        return;
+                    }
+
+                    snapshot.forEach((doc) => {
+                        const delivery = doc.data();
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${delivery.driverName || 'N/A'}</td>
+                            <td>${delivery.truckId || 'N/A'}</td>
+                            <td>${delivery.product || 'N/A'}</td>
+                            <td>${delivery.destination || 'N/A'}</td>
+                            <td><span class="status-badge status-${delivery.status}">${delivery.status}</span></td>
+                            <td>${delivery.eta || 'N/A'}</td>
+                            <td>
+                                <button class="edit-btn" style="padding: 5px 10px; border-radius: 4px; background: #4a90e2; color: white; border: none; cursor: pointer;">Edit</button>
+                            </td>
+                        `;
+
+                        const editBtn = row.querySelector('.edit-btn');
+                        editBtn.addEventListener('click', () => {
+                            if (window.app && window.app.deliveryManager) {
+                                window.app.deliveryManager.openEditModal(doc.id, delivery);
+                            } else {
+                                console.error("Delivery Manager not found");
+                            }
+                        });
+
+                        tbody.appendChild(row);
+                    });
+                },
+                (error) => {
+                    console.error("Error listening to active deliveries:", error);
+                }
+            );
     }
 
     listenForDriverStatus() {
         db.collection("drivers").onSnapshot(
             (snapshot) => {
                 const available = [];
+                const pending = [];
                 const onDelivery = [];
 
                 snapshot.forEach((doc) => {
@@ -288,12 +344,14 @@ class DashboardStatusManager {
 
                     if (driver.status === 'available') {
                         available.push(driverInfo);
-                    } else if (driver.status === 'on-duty' || driver.status === 'on_delivery' || driver.status === 'on-delivery') {
+                    } else if (driver.status === 'pending') {
+                        pending.push(driverInfo);
+                    } else if (['on-duty', 'on_delivery', 'on-delivery'].includes(driver.status)) {
                         onDelivery.push(driverInfo);
                     }
                 });
 
-                this.updateDriverStatus(available, onDelivery);
+                this.updateDriverStatus(available, pending, onDelivery);
             },
             (error) => {
                 console.error("Error listening to driver status:", error);
@@ -301,14 +359,17 @@ class DashboardStatusManager {
         );
     }
 
-    updateDriverStatus(available, onDelivery) {
+    updateDriverStatus(available, pending, onDelivery) {
         const availableCount = document.getElementById('driverAvailableCount');
+        const pendingCount = document.getElementById('driverPendingCount');
         const onDeliveryCount = document.getElementById('driverOnDeliveryCount');
 
         if (availableCount) availableCount.textContent = available.length;
+        if (pendingCount) pendingCount.textContent = pending.length;
         if (onDeliveryCount) onDeliveryCount.textContent = onDelivery.length;
 
         const availableList = document.getElementById('driverAvailableList');
+        const pendingList = document.getElementById('driverPendingList');
         const onDeliveryList = document.getElementById('driverOnDeliveryList');
 
         if (availableList) {
@@ -317,6 +378,16 @@ class DashboardStatusManager {
                     <span class="name">${driver.name}</span>
                     <span class="driver-id">#DRV-${String(index + 1).padStart(3, '0')}</span>
                     <span class="availability-dot available-dot"></span>
+                </div>
+            `).join('');
+        }
+
+        if (pendingList) {
+            pendingList.innerHTML = pending.map((driver, index) => `
+                <div class="status-item pending">
+                    <span class="name">${driver.name}</span>
+                    <span class="driver-id">#DRV-${String(index + 1).padStart(3, '0')}</span>
+                    <span class="availability-dot pending-dot"></span>
                 </div>
             `).join('');
         }
@@ -521,11 +592,56 @@ class DriverManager {
 
         try {
             if (this.currentDriverId) {
+                // EDIT MODE
                 if (this.fileUpload.file) {
                     driverData.profilePictureUrl = await this.fileUpload.upload(`drivers/${this.currentDriverId}/profile`);
                 }
                 await db.collection("drivers").doc(this.currentDriverId).update(driverData);
                 alert("Driver updated successfully!");
+            } else {
+                // ADD MODE (New Driver)
+                const password = formData.get('password');
+                const confirmPassword = formData.get('confirmPassword');
+
+                if (!password || !confirmPassword) {
+                    alert("Password fields are required for new drivers.");
+                    return;
+                }
+                if (password !== confirmPassword) {
+                    alert("Passwords do not match!");
+                    return;
+                }
+                if (password.length < 6) {
+                    alert("Password must be at least 6 characters.");
+                    return;
+                }
+
+                // 1. Create User in Auth (Secondary App)
+                const userCredential = await secondaryAuth.createUserWithEmailAndPassword(
+                    formData.get('email'), 
+                    password
+                );
+                const user = userCredential.user;
+
+                // 2. Create User Document
+                await db.collection("users").doc(user.uid).set({
+                    email: user.email,
+                    firstName: formData.get('firstName'),
+                    lastName: formData.get('lastName'),
+                    role: "driver"
+                });
+
+                // 3. Create Driver Document
+                if (this.fileUpload.file) {
+                    driverData.profilePictureUrl = await this.fileUpload.upload(`drivers/${user.uid}/profile`);
+                }
+                
+                await db.collection("drivers").doc(user.uid).set(driverData);
+                
+                // Sign out secondary auth user
+                await secondaryAuth.signOut();
+
+                alert("Driver created successfully!");
             }
             this.driverModal.close();
             this.fileUpload.reset();
@@ -543,6 +659,27 @@ class DriverManager {
         if (driver.profilePictureUrl) {
             this.fileUpload.setPreview(driver.profilePictureUrl);
         }
+        
+        // Hide password fields for edit mode
+        const passwordContainers = this.driverModal.form.querySelectorAll('.password-container');
+        passwordContainers.forEach(container => {
+            container.style.display = 'none';
+            const input = container.querySelector('input');
+            if (input) input.required = false;
+        });
+    }
+
+    openAddModal() {
+        this.currentDriverId = null;
+        this.driverModal.open('Add New Driver');
+        
+        // Show password fields for add mode
+        const passwordContainers = this.driverModal.form.querySelectorAll('.password-container');
+        passwordContainers.forEach(container => {
+            container.style.display = '';
+            const input = container.querySelector('input');
+            if (input) input.required = true;
+        });
     }
 
     async deleteDriver(driverId, driver) {
@@ -723,6 +860,16 @@ class DeliveryManager {
         this.currentDeliveryId = null;
         await this.populateDropdowns();
         this.deliveryModal.open('Add Delivery');
+        
+        // Reset form to editable state for new delivery
+        const form = elements.addDeliveryForm;
+        if (form) {
+            const inputs = form.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.disabled = false;
+                input.readOnly = false;
+            });
+        }
     }
 
     async populateDropdowns() {
@@ -764,62 +911,118 @@ class DeliveryManager {
         e.preventDefault();
         const formData = new FormData(elements.addDeliveryForm);
 
-        const driverSelect = elements.driverSelect;
-        const selectedDriver = driverSelect.options[driverSelect.selectedIndex];
-        const driverId = selectedDriver.value;
-        const driverName = selectedDriver.text;
-
-        const truckSelect = elements.truckSelect;
-        const selectedTruck = truckSelect.options[truckSelect.selectedIndex];
-        const truckDocId = selectedTruck.value;
-        const truckDisplayId = selectedTruck.dataset.truckId || truckDocId;
-
-        const deliveryData = {
-            driver: driverId,
-            driverName: driverName,
-            truck: truckDocId,
-            truckId: truckDisplayId,
-            product: formData.get('product'),
-            destination: formData.get('destination'),
-            status: formData.get('status'),
-            eta: formData.get('eta'),
-        };
-
         try {
-            if (driverId) {
-               await db.collection("drivers").doc(driverId).update({ status: 'on-delivery' });
-            }
-            if (truckDocId) {
-                await db.collection("trucks").doc(truckDocId).update({ status: 'operation' });
-            }
-
             if (this.currentDeliveryId) {
-                await db.collection("deliveries").doc(this.currentDeliveryId).update(deliveryData);
-                alert("Delivery updated successfully!");
+                // EDIT MODE
+                const newStatus = formData.get('status');
+                const updatedData = {
+                    status: newStatus
+                };
+                
+                // If status is changed to 'delivered', add timestamp
+                if (newStatus === 'delivered') {
+                    updatedData.deliveredAt = firebase.firestore.FieldValue.serverTimestamp();
+                }
+
+                // 1. Update Delivery
+                await db.collection("deliveries").doc(this.currentDeliveryId).update(updatedData);
+                
+                // 2. Update Driver and Truck Status based on new Delivery Status
+                const deliveryDoc = await db.collection("deliveries").doc(this.currentDeliveryId).get();
+                if (deliveryDoc.exists) {
+                    const data = deliveryDoc.data();
+                    const driverId = data.driver;
+                    const truckId = data.truck;
+
+                    let newDriverStatus = null;
+                    let newTruckStatus = null;
+
+                    if (newStatus === 'pending') {
+                        newDriverStatus = 'pending';
+                        newTruckStatus = 'operation';
+                    } else if (newStatus === 'on-delivery') {
+                        newDriverStatus = 'on-delivery';
+                        newTruckStatus = 'operation';
+                    } else if (newStatus === 'delivered') {
+                        newDriverStatus = 'available';
+                        newTruckStatus = 'available';
+                    } else if (newStatus === 'cancelled') {
+                        newDriverStatus = 'available';
+                        newTruckStatus = 'available';
+                    }
+
+                    if (driverId && newDriverStatus) {
+                        await db.collection("drivers").doc(driverId).update({ status: newDriverStatus });
+                    }
+
+                    if (truckId && newTruckStatus) {
+                        await db.collection("trucks").doc(truckId).update({ status: newTruckStatus });
+                    }
+                }
+
+                alert("Delivery status updated successfully!");
             } else {
-                deliveryData.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                // ADD MODE
+                const driverId = formData.get('driver');
+                const truckId = formData.get('truck');
+                
+                if (!driverId || !truckId) {
+                    alert("Please select both a driver and a truck.");
+                    return;
+                }
+
+                const driverSelect = elements.driverSelect;
+                const truckSelect = elements.truckSelect;
+                const driverName = driverSelect.options[driverSelect.selectedIndex].text;
+                const truckDocId = truckSelect.value;
+                const truckDisplayId = truckSelect.options[truckSelect.selectedIndex].dataset.truckId;
+
+                const deliveryData = {
+                    driver: driverId,
+                    driverName: driverName,
+                    truck: truckDocId,
+                    truckId: truckDisplayId,
+                    product: formData.get('product'),
+                    destination: formData.get('destination'),
+                    eta: formData.get('eta'),
+                    status: 'pending',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                // Update driver and truck status
+                if (driverId) {
+                    await db.collection("drivers").doc(driverId).update({ status: 'pending' });
+                }
+                if (truckDocId) {
+                    await db.collection("trucks").doc(truckDocId).update({ status: 'operation' });
+                }
+
                 await db.collection("deliveries").add(deliveryData);
                 alert("Delivery added successfully!");
             }
+            
             this.deliveryModal.close();
             this.currentDeliveryId = null;
         } catch (error) {
             console.error("Error saving delivery:", error);
-            alert("Failed to save delivery.");
+            alert("Failed to save delivery: " + error.message);
         }
     }
 
     loadDeliveries() {
         db.collection("deliveries").onSnapshot(
             (snapshot) => {
-                const tbody = document.querySelector('#deliveriesSection .deliveries-table tbody');
-                if (!tbody) return;
-
-                tbody.innerHTML = '';
-
+                elements.deliveryTables.forEach(tbody => tbody.innerHTML = '');
+                if (snapshot.empty) {
+                    elements.deliveryTables.forEach(tbody => {
+                        tbody.innerHTML = '<tr><td colspan="7">No active deliveries found.</td></tr>';
+                    });
+                    return;
+                }
                 snapshot.forEach((doc) => {
-                    const data = doc.data();
-                    this.renderDeliveryRow(tbody, doc.id, data);
+                    elements.deliveryTables.forEach(tbody => {
+                        this.renderDeliveryRow(tbody, doc.id, doc.data());
+                    });
                 });
             },
             (error) => {
@@ -830,12 +1033,14 @@ class DeliveryManager {
 
     renderDeliveryRow(tbody, docId, data) {
         const row = document.createElement('tr');
+        const badgeClass = data.status === 'delivered' ? 'status-delivered' : 'status-on-delivery';
+
         row.innerHTML = `
             <td>${data.driverName}</td>
             <td>${data.truckId}</td>
             <td>${data.product}</td>
             <td>${data.destination}</td>
-            <td>${data.status}</td>
+            <td><span class="status-badge ${badgeClass}">${(data.status || '').toUpperCase()}</span></td>
             <td>${data.eta}</td>
             <td>
                 <button class="edit-btn">Edit</button>
@@ -850,19 +1055,87 @@ class DeliveryManager {
 
     async openEditModal(docId, data) {
         this.currentDeliveryId = docId;
-        await this.populateDropdowns();
-        this.deliveryModal.open('Edit Delivery');
-        this.deliveryModal.fillForm(data);
+        this.deliveryModal.open('Edit Delivery - Only Status Can Be Changed');
+        
+        // Make all fields read-only except status
+        const form = elements.addDeliveryForm;
+        if (form) {
+            // Disable and set driver select
+            const driverSelect = elements.driverSelect;
+            if (driverSelect) {
+                driverSelect.innerHTML = `<option value="${data.driver}">${data.driverName}</option>`;
+                driverSelect.disabled = true;
+            }
+            
+            // Disable and set truck select
+            const truckSelect = elements.truckSelect;
+            if (truckSelect) {
+                truckSelect.innerHTML = `<option value="${data.truck}">${data.truckId}</option>`;
+                truckSelect.disabled = true;
+            }
+
+            const productInput = form.elements['product'];
+            if (productInput) {
+                productInput.value = data.product;
+                productInput.readOnly = true;
+            }
+            
+            const destinationInput = form.elements['destination'];
+            if (destinationInput) {
+                destinationInput.value = data.destination;
+                destinationInput.readOnly = true;
+            }
+            
+            const etaInput = form.elements['eta'];
+            if (etaInput) {
+                etaInput.value = data.eta;
+                etaInput.readOnly = true;
+            }
+            
+            // Status remains editable
+            const statusSelect = form.elements['status'];
+            if (statusSelect) {
+                statusSelect.value = data.status;
+                statusSelect.disabled = false;
+            }
+        }
     }
 
     async deleteDelivery(docId) {
         if (confirm("Delete this delivery?")) {
             try {
+                // 1. Get the delivery data first
+                const deliveryDoc = await db.collection("deliveries").doc(docId).get();
+                if (!deliveryDoc.exists) {
+                    alert("Delivery not found!");
+                    return;
+                }
+                const data = deliveryDoc.data();
+                const status = data.status; 
+                const driverId = data.driver;
+                const truckId = data.truck;
+
+                // 2. Determine new statuses based on delivery status
+                let newDriverStatus = 'available';
+                let newTruckStatus = 'available';
+
+                // 3. Update Driver if exists
+                if (driverId && newDriverStatus) {
+                    await db.collection("drivers").doc(driverId).update({ status: newDriverStatus });
+                }
+
+                // 4. Update Truck if exists
+                if (truckId && newTruckStatus) {
+                    await db.collection("trucks").doc(truckId).update({ status: newTruckStatus });
+                }
+
+                // 5. Delete the delivery
                 await db.collection("deliveries").doc(docId).delete();
-                alert("Delivery deleted successfully!");
+                alert("Delivery deleted successfully! Associated resources updated.");
+
             } catch (e) {
-                console.error(e);
-                alert("Error deleting delivery");
+                console.error("Error deleting delivery:", e);
+                alert("Error deleting delivery: " + e.message);
             }
         }
     }
@@ -876,6 +1149,49 @@ class HistoryReportsManager {
 
     init() {
         elements.downloadExcelBtn?.addEventListener('click', () => this.downloadHistoryAsExcel());
+        this.listenForHistory();
+    }
+
+    listenForHistory() {
+        db.collection("deliveries")
+            .where("status", "==", "delivered")
+            .onSnapshot((snapshot) => {
+                const tbody = document.querySelector('.history-table tbody');
+                if (!tbody) return;
+                tbody.innerHTML = '';
+                
+                const deliveries = [];
+                snapshot.forEach(doc => deliveries.push(doc.data()));
+                
+                // Sort by deliveredAt descending (newest first)
+                deliveries.sort((a, b) => {
+                    const dateA = a.deliveredAt ? a.deliveredAt.toMillis() : 0;
+                    const dateB = b.deliveredAt ? b.deliveredAt.toMillis() : 0;
+                    return dateB - dateA;
+                });
+
+                deliveries.forEach(data => {
+                    const row = document.createElement('tr');
+                    let dateStr = 'N/A';
+                    if (data.deliveredAt) {
+                        dateStr = new Date(data.deliveredAt.toDate()).toLocaleDateString();
+                    } else if (data.createdAt) {
+                        dateStr = new Date(data.createdAt.toDate()).toLocaleDateString();
+                    } else {
+                        dateStr = new Date().toLocaleDateString();
+                    }
+
+                    row.innerHTML = `
+                        <td>${dateStr}</td>
+                        <td>${data.driverName || 'N/A'}</td>
+                        <td>${data.truckId || 'N/A'}</td>
+                        <td>${data.product || 'N/A'}</td>
+                        <td>${data.destination || 'N/A'}</td>
+                        <td><span class="status-badge status-delivered">DELIVERED</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            });
     }
 
     downloadHistoryAsExcel() {
@@ -890,14 +1206,145 @@ class HistoryReportsManager {
     }
 }
 
+// Driver Request Manager
+class DriverRequestManager {
+    constructor() {
+        this.requestsModal = new ModalManager(document.getElementById('driverRequestsModal'), null);
+        this.manualAddBtn = document.getElementById('manualAddDriverBtn');
+        this.requestsList = document.getElementById('driverRequestsList');
+        this.init();
+    }
+
+    init() {
+        // Override the add driver button to open requests modal
+        if (elements.addDriverBtn) {
+            elements.addDriverBtn.onclick = (e) => {
+                e.preventDefault();
+                this.openRequestsModal();
+            };
+        }
+
+        // Handle manual add button inside the modal
+        if (this.manualAddBtn) {
+            this.manualAddBtn.onclick = () => {
+                this.requestsModal.close();
+                if (window.app && window.app.driverManager) {
+                    window.app.driverManager.openAddModal();
+                }
+            };
+        }
+
+        this.listenForRequests();
+    }
+
+    openRequestsModal() {
+        this.requestsModal.open();
+    }
+
+    listenForRequests() {
+        db.collection("drivers")
+            .where("status", "==", "waiting_approval")
+            .onSnapshot((snapshot) => {
+                this.renderRequests(snapshot);
+            }, (error) => {
+                console.error("Error listening for driver requests:", error);
+            });
+    }
+
+    renderRequests(snapshot) {
+        if (!this.requestsList) return;
+        this.requestsList.innerHTML = '';
+
+        if (snapshot.empty) {
+            this.requestsList.innerHTML = '<p style="text-align:center; color:#bbb;">No pending requests.</p>';
+            return;
+        }
+
+        snapshot.forEach(doc => {
+            const driver = doc.data();
+            const card = document.createElement('div');
+            card.className = 'request-card';
+            
+            const name = `${driver.firstName || ''} ${driver.lastName || ''}`;
+            const profilePic = driver.profilePicture || 'https://via.placeholder.com/50';
+
+            card.innerHTML = `
+                <div class="request-info">
+                    <img src="${profilePic}" alt="${name}">
+                    <div class="request-details">
+                        <h3>${name}</h3>
+                        <p>${driver.email}</p>
+                    </div>
+                </div>
+                <div class="request-actions">
+                    <button class="accept-btn">Accept</button>
+                    <button class="decline-btn">Decline</button>
+                </div>
+            `;
+
+            card.querySelector('.accept-btn').addEventListener('click', () => this.acceptDriver(doc.id, driver));
+            card.querySelector('.decline-btn').addEventListener('click', () => this.declineDriver(doc.id, driver));
+
+            this.requestsList.appendChild(card);
+        });
+    }
+
+    async acceptDriver(docId, driver) {
+        if (confirm(`Accept ${driver.firstName}?`)) {
+            try {
+                await db.collection("drivers").doc(docId).update({
+                    status: 'available'
+                });
+                alert("Driver accepted!");
+            } catch (error) {
+                console.error("Error accepting driver:", error);
+                alert("Error accepting driver.");
+            }
+        }
+    }
+
+    async declineDriver(docId, driver) {
+        if (confirm(`Decline ${driver.firstName}?`)) {
+            try {
+                await db.collection("drivers").doc(docId).update({
+                    status: 'declined'
+                });
+                alert("Driver declined.");
+            } catch (error) {
+                console.error("Error declining driver:", error);
+                alert("Error declining driver.");
+            }
+        }
+    }
+}
+
 // -----------------------------------------------------------------
 // 6. INITIALIZE APPLICATION
 // -----------------------------------------------------------------
+window.app = {};
 document.addEventListener('DOMContentLoaded', () => {
-    new Navigation();
-    new DashboardStatusManager();
-    new DriverManager();
-    new TruckManager();
-    new DeliveryManager();
-    new HistoryReportsManager();
+    window.app.navigation = new Navigation();
+    window.app.dashboardStatusManager = new DashboardStatusManager();
+    window.app.driverManager = new DriverManager();
+    window.app.truckManager = new TruckManager();
+    window.app.deliveryManager = new DeliveryManager();
+    window.app.historyReportsManager = new HistoryReportsManager();
+    
+    // Initialize Request Manager
+    window.app.driverRequestManager = new DriverRequestManager();
+
+    // Logout Logic
+    const logoutBtn = document.querySelector('.logout');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            auth.signOut().then(() => {
+                console.log("User signed out.");
+                window.location.href = "index.html";
+            }).catch((error) => {
+                console.error("Logout Error:", error);
+                alert("Logout failed.");
+            });
+        });
+    }
 });

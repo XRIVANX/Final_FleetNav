@@ -50,14 +50,23 @@ async function verifyUserRole(user) {
             return;
         }
 
-        const driverQuery = db.collection("drivers").where("email", "==", userData.email);
-        const driverSnapshot = await driverQuery.get();
+        // 1. Try to get driver profile by UID (New Standard)
+        let driverDoc = await db.collection("drivers").doc(user.uid).get();
+        
+        // 2. Fallback: Query by email (Legacy Support)
+        if (!driverDoc.exists) {
+            console.log("Driver profile not found by UID, trying email fallback...");
+            const driverQuery = db.collection("drivers").where("email", "==", userData.email);
+            const driverSnapshot = await driverQuery.get();
+            if (!driverSnapshot.empty) {
+                driverDoc = driverSnapshot.docs[0];
+            }
+        }
 
-        if (driverSnapshot.empty) {
+        if (!driverDoc.exists) {
             console.error("Driver role confirmed, but no matching profile in 'drivers' collection.");
             initializeApp(userData, null, null);
         } else {
-            const driverDoc = driverSnapshot.docs[0];
             currentDriverProfileId = driverDoc.id; // Save the driver's doc ID
             initializeApp(userData, driverDoc.data(), currentDriverProfileId);
         }
@@ -444,7 +453,7 @@ class DeliveryListManager {
                 this.deliveriesTableBody.innerHTML = ''; // Clear table
 
                 if (snapshot.empty) {
-                    this.deliveriesTableBody.innerHTML = '<tr><td colspan="5">No active deliveries assigned to you.</td></tr>';
+                    this.deliveriesTableBody.innerHTML = '<tr><td colspan="6">No active deliveries assigned to you.</td></tr>';
                     return;
                 }
 
@@ -459,9 +468,22 @@ class DeliveryListManager {
         const rowElement = document.createElement('tr');
 
         // Format Status
-        const statusText = deliveryData.status ? deliveryData.status.toUpperCase() : 'N/A';
+        const status = deliveryData.status || '';
+        const statusText = status.toUpperCase();
+        
         let statusClass = 'status-on-delivery';
-        if (deliveryData.status === 'delivered') statusClass = 'status-delivered';
+        if (status === 'delivered') statusClass = 'status-delivered';
+        if (status === 'pending') statusClass = 'status-pending';
+
+        let actionsHtml = '';
+        if (status === 'pending') {
+            actionsHtml = `
+                <button class="accept-btn">Accept</button>
+                <button class="cancel-btn-table">Cancel</button>
+            `;
+        } else {
+            actionsHtml = `<button class="edit-btn-table">Update Status</button>`;
+        }
 
         // This is the structure from DriverDashBoard.html
         rowElement.innerHTML = `
@@ -470,18 +492,52 @@ class DeliveryListManager {
             <td>${deliveryData.destination}</td>
             <td><span class="${statusClass}">${statusText}</span></td>
             <td>${deliveryData.eta}</td>
-            <td>
-                <button class="edit-btn-table">Update Status</button>
-            </td>
+            <td>${actionsHtml}</td>
         `;
 
         this.deliveriesTableBody.appendChild(rowElement);
 
-        // Add event listener to the button (We will implement the update logic next)
-        rowElement.querySelector('.edit-btn-table').addEventListener('click', (e) => {
-            // Placeholder: this.updateDeliveryStatus(docId, deliveryData.status); 
-            alert("Update Status feature coming soon!");
-        });
+        // Add event listeners
+        if (status === 'pending') {
+            rowElement.querySelector('.accept-btn').addEventListener('click', () => this.updateDeliveryStatus(docId, 'on-delivery', deliveryData));
+            rowElement.querySelector('.cancel-btn-table').addEventListener('click', () => this.updateDeliveryStatus(docId, 'cancelled', deliveryData));
+        } else {
+            rowElement.querySelector('.edit-btn-table').addEventListener('click', (e) => {
+                alert("Update Status feature coming soon!");
+            });
+        }
+    }
+
+    async updateDeliveryStatus(docId, newStatus, deliveryData) {
+        try {
+            const batch = db.batch();
+            const deliveryRef = db.collection("deliveries").doc(docId);
+            
+            batch.update(deliveryRef, { status: newStatus });
+
+            // Update driver status based on action
+            if (deliveryData.driver) {
+                const driverRef = db.collection("drivers").doc(deliveryData.driver);
+                if (newStatus === 'cancelled') {
+                    batch.update(driverRef, { status: 'available' });
+                } else if (newStatus === 'on-delivery') {
+                    batch.update(driverRef, { status: 'on-delivery' });
+                }
+            }
+            
+            // Also update truck status if needed
+            if (deliveryData.truck && newStatus === 'cancelled') {
+                 const truckRef = db.collection("trucks").doc(deliveryData.truck);
+                 batch.update(truckRef, { status: 'available' });
+            }
+
+            await batch.commit();
+            alert(`Delivery ${newStatus === 'cancelled' ? 'cancelled' : 'accepted'} successfully!`);
+
+        } catch (error) {
+            console.error("Error updating status:", error);
+            alert("Failed to update status.");
+        }
     }
 }
 
@@ -501,6 +557,15 @@ function initializeApp(userData, driverData, driverProfileId) {
     const lastName = data.lastName || data.lastname || '';
     const driverFullName = `${firstName} ${lastName}`.trim();
 
+    // Check Account Status
+    if (data.status === 'waiting_approval') {
+        showStatusModal('Approval Pending', 'Need an approval from the admin to continue.');
+        return; 
+    } else if (data.status === 'declined') {
+        showStatusModal('Account Declined', "Sorry to inform you, you've been Declined and you cannot use your account.");
+        return;
+    }
+
     // Initialize the Delivery List Manager with the driver's full name
     new DeliveryListManager(driverFullName);
 
@@ -519,4 +584,25 @@ function initializeApp(userData, driverData, driverProfileId) {
             alert("Logout failed.");
         });
     });
+}
+
+function showStatusModal(title, message) {
+    const modal = document.getElementById('statusModal');
+    const titleEl = document.getElementById('statusModalTitle');
+    const msgEl = document.getElementById('statusModalMessage');
+    const btn = document.getElementById('statusModalBtn');
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.textContent = message;
+    
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+    }
+
+    // For blocking statuses, the button should log out
+    btn.textContent = 'Logout';
+    btn.onclick = () => {
+        auth.signOut().then(() => window.location.href = 'index.html');
+    };
 }

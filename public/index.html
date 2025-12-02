@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FleetNav | Authentication</title>
     <link rel="stylesheet" href="loginstyle.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 </head>
 <body>
 
@@ -34,7 +35,10 @@
                 </div>
                 <div class="form-group">
                     <label for="admin-password">Password</label>
-                    <input type="password" id="admin-password" placeholder="Enter your password">
+                    <div class="password-container">
+                        <input type="password" id="admin-password" placeholder="Enter your password">
+                        <span class="toggle-password" onclick="togglePasswordVisibility(this)">🙈</span>
+                    </div>
                 </div>
                 
                 <div class="form-link">
@@ -58,7 +62,10 @@
                 </div>
                 <div class="form-group">
                     <label for="driver-password">Password</label>
-                    <input type="password" id="driver-password" placeholder="Enter your password">
+                    <div class="password-container">
+                        <input type="password" id="driver-password" placeholder="Enter your password">
+                        <span class="toggle-password" onclick="togglePasswordVisibility(this)">🙈</span>
+                    </div>
                 </div>
                 
                 <div class="form-link">
@@ -103,11 +110,17 @@
                 </div>
                 <div class="form-group">
                     <label for="driver-register-password">Password</label>
-                    <input type="password" id="driver-register-password" placeholder="Create a password">
+                    <div class="password-container">
+                        <input type="password" id="driver-register-password" placeholder="Create a password">
+                        <span class="toggle-password" onclick="togglePasswordVisibility(this)">🙈</span>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="driver-register-confirm">Confirm Password</label>
-                    <input type="password" id="driver-register-confirm" placeholder="Confirm your password">
+                    <div class="password-container">
+                        <input type="password" id="driver-register-confirm" placeholder="Confirm your password">
+                        <span class="toggle-password" onclick="togglePasswordVisibility(this)">🙈</span>
+                    </div>
                 </div>
                 
                 <button class="auth-btn" id="driver-register-btn">REGISTER</button>
@@ -135,11 +148,17 @@
                 </div>
                 <div class="form-group">
                     <label for="admin-register-password">Password</label>
-                    <input type="password" id="admin-register-password" placeholder="Create a password">
+                    <div class="password-container">
+                        <input type="password" id="admin-register-password" placeholder="Create a password">
+                        <span class="toggle-password" onclick="togglePasswordVisibility(this)">🙈</span>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="admin-register-confirm">Confirm Password</label>
-                    <input type="password" id="admin-register-confirm" placeholder="Confirm your password">
+                    <div class="password-container">
+                        <input type="password" id="admin-register-confirm" placeholder="Confirm your password">
+                        <span class="toggle-password" onclick="togglePasswordVisibility(this)">🙈</span>
+                    </div>
                 </div>
                 
                 <button class="auth-btn" id="admin-register-btn">REGISTER</button>
